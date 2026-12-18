@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a",
-      "source": {
-        "revision": "0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
-        "path": "README.md",
-        "sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
-        "authors": [
-          "Bruce E. Sagan",
-          "Sheila Sundaram"
-        ],
-        "locator": "Ordered set partition posets, arXiv:2506.23355v3, Question 2.5, p. 9",
-        "prior_credit": "Sagan and Sundaram pose the implication question and cite Ehrenborg and Jung and Stanley for the ordered and unordered formulas, respectively. The pinned trureturing declaration question_2_5_exact gives both implications."
-      },
       "reading": {
         "en": {
           "statement": "Fix \\(d\\ge 1\\). For each \\(m\\ge1\\), take the ordered and unordered partition posets of \\([dm]=\\{1,\\ldots,dm\\}\\) in which every block has size divisible by \\(d\\). Coarsening an ordered partition merges adjacent blocks. Coarsening an unordered partition can merge any blocks. In each poset adjoin a fresh minimum below all partitions. The one-block partition is the maximum. Write \\(o_m\\) and \\(u_m\\) for their respective bottom-to-top Möbius numbers.\n\nLet \\(A_m\\) count permutations of \\([dm]\\), and \\(B_m\\) count permutations of \\([dm-1]\\), with descent set exactly \\(\\{d,2d,\\ldots,(m-1)d\\}\\) in each case. A descent at position \\(k\\) means \\(1\\le k<n\\) and \\(\\pi(k)>\\pi(k+1)\\) for a permutation of \\([n]\\). The required set is empty for \\(m=1\\).\n\nProve both implications for this fixed \\(d\\).\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]\n\nQuestion 2.5 describes the counts up to sign. Theorem 2.2(b) of arXiv:2506.23355v3 prints \\((-1)^n\\) for the ordered count. Equation (6) gives the exponent \\(m\\) when \\(n=dm\\), as the case \\(d=2,m=1\\) already shows. Both formulas here use \\((-1)^m\\), as in the cited formal equivalence.",
@@ -36,7 +23,44 @@
           "title": "萨根与孙达拉姆关于两个莫比乌斯公式的问题",
           "value": "形式化陈述在等价式两边固定同一个块大小参数，并要求各自的公式对每个正整数指标都成立。两族对象均明确规定了另添的最小元与精确的下降位置条件。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "At d=2 and m=1 each poset is a two-element chain, each count is one, and each Möbius number is −1. At d=m=1 the shorter permutation is empty and B₁=1. For d=1 and m>1, B_m=0 due to the required last position m−1, and the unordered number is zero because the old discrete minimum remains above the adjoined bottom. The ordered count is one and its Möbius number is (−1)^m.",
+        "correspondence": {
+          "conclusion": "The family of ordered signed exact-descent equations implies the corresponding unordered family, and the unordered family implies the ordered one. Both sides have the sign (−1)^m.",
+          "correspondence": "Section 1 supplies both refinement orders and fresh minima. Equations (4)–(5) give the Möbius function, equation (6) and Theorem 2.4(b) give its ordered sign, and equation (7) and the paragraph before Question 2.5 specify the exact descent sets. The signature and both proof branches of the pinned upstream theorem agree with the Target's statement.",
+          "definitions": "The Target uses chains of proper prefix unions for ordered partitions and Finpartition for unordered partitions. WithBot adjoins a fresh minimum. The integer-valued incidence-algebra Möbius function is evaluated between this minimum and the one-block partition. Equiv.Perm on Fin (d*m) and Fin (d*m−1) supplies the two permutation domains.",
+          "hypotheses": "The outer binder ranges over positive natural d and fixes it through both directions. Each side separately quantifies over all positive natural m at that d. There is no additional recurrence premise in the public proposition.",
+          "reviewer": "site-review-g9pWg3YDAWRICUhlXbeqkfNPq15KJg9Syw_UKVfCxQY",
+          "scope": "This is a static source-to-statement review of the frozen README and Target at the stated source revision, with the supplied paper and pinned upstream as references.",
+          "source_statement": "Question 2.5 on p. 9 of arXiv:2506.23355v3 asks whether either of the ordered and unordered Möbius enumeration results stated just above it implies the other. The frozen manuscript makes the signs and quantifiers explicit."
+        },
+        "dependencies": "The Target's sole import is Mathlib, which supplies finite partitions, WithBot, the incidence-algebra Möbius function and finite permutation types. The pinned upstream proof is a comparison source. Its public theorem constructs its partition recurrence internally.",
+        "domains": "Positive d and m give a nonempty carrier of size d*m. Relabeling Fin (d*m) by adding one identifies it with [dm], and the same relabeling identifies Fin (d*m−1) with [dm−1]. Möbius numbers and signed cardinalities are integers.",
+        "evidence": {
+          "audit_sha256": "db4e906423957e0bbc70eee0f7620ab912edf060e63752555692006f693ca2d2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "27406f86b5663e6822f5b334bd184cab5b75ebef924237335ec9f29439722268"
+        },
+        "nonvacuity": "Both families have the genuine m=1 equation −1=−1 at every positive d. The d=2, m=2 case gives ordered and unordered values 5 and 2, so the two formulas count distinct objects beyond the common base case.",
+        "preparer": "site-publication-0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+        "reviewer": "site-review-g9pWg3YDAWRICUhlXbeqkfNPq15KJg9Syw_UKVfCxQY",
+        "source_sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
+        "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a"
+      },
+      "source": {
+        "authors": [
+          "Bruce E. Sagan",
+          "Sheila Sundaram"
+        ],
+        "locator": "Ordered set partition posets, arXiv:2506.23355v3, Question 2.5, p. 9",
+        "path": "README.md",
+        "prior_credit": "Sagan and Sundaram pose the implication question and cite Ehrenborg and Jung and Stanley for the ordered and unordered formulas, respectively. The pinned trureturing declaration question_2_5_exact gives both implications.",
+        "revision": "0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+        "sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738"
+      },
+      "state": "ready",
+      "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a"
     }
   }
 }
