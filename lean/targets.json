@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261218-041309-372A-SaganSundaramMobiusFormulaEquivalence",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a",
+      "source": {
+        "revision": "0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+        "path": "README.md",
+        "sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
+        "authors": [
+          "Bruce E. Sagan",
+          "Sheila Sundaram"
+        ],
+        "locator": "Ordered set partition posets, arXiv:2506.23355v3, Question 2.5, p. 9",
+        "prior_credit": "Sagan and Sundaram pose the implication question and cite Ehrenborg and Jung and Stanley for the ordered and unordered formulas, respectively. The pinned trureturing declaration question_2_5_exact gives both implications."
+      },
+      "reading": {
+        "en": {
+          "statement": "Fix \\(d\\ge 1\\). For each \\(m\\ge1\\), take the ordered and unordered partition posets of \\([dm]=\\{1,\\ldots,dm\\}\\) in which every block has size divisible by \\(d\\). Coarsening an ordered partition merges adjacent blocks. Coarsening an unordered partition can merge any blocks. In each poset adjoin a fresh minimum below all partitions. The one-block partition is the maximum. Write \\(o_m\\) and \\(u_m\\) for their respective bottom-to-top Möbius numbers.\n\nLet \\(A_m\\) count permutations of \\([dm]\\), and \\(B_m\\) count permutations of \\([dm-1]\\), with descent set exactly \\(\\{d,2d,\\ldots,(m-1)d\\}\\) in each case. A descent at position \\(k\\) means \\(1\\le k<n\\) and \\(\\pi(k)>\\pi(k+1)\\) for a permutation of \\([n]\\). The required set is empty for \\(m=1\\).\n\nProve both implications for this fixed \\(d\\).\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]\n\nQuestion 2.5 describes the counts up to sign. Theorem 2.2(b) of arXiv:2506.23355v3 prints \\((-1)^n\\) for the ordered count. Equation (6) gives the exponent \\(m\\) when \\(n=dm\\), as the case \\(d=2,m=1\\) already shows. Both formulas here use \\((-1)^m\\), as in the cited formal equivalence.",
+          "title": "Sagan and Sundaram’s question on two Möbius formulas",
+          "value": "The formal statement fixes the same block size on both sides and requires each formula at every positive index. It makes the fresh minimum and the exact descent condition explicit for both families."
+        },
+        "zh": {
+          "statement": "固定 \\(d\\ge1\\)。对每个 \\(m\\ge1\\)，考虑集合 \\([dm]=\\{1,\\ldots,dm\\}\\) 的两种分拆偏序，其中每个块的大小均为 \\(d\\) 的倍数。有序分拆通过合并相邻块进行粗化，无序分拆可以合并任意块。在这两个偏序中，均在所有分拆下方另添一个最小元，最大元是单块分拆。分别记从最小元到最大元的莫比乌斯数为 \\(o_m\\) 和 \\(u_m\\)。\n\n令 \\(A_m\\) 和 \\(B_m\\) 分别为 \\([dm]\\) 和 \\([dm-1]\\) 上下降位置集合恰为 \\(\\{d,2d,\\ldots,(m-1)d\\}\\) 的排列个数。对 \\([n]\\) 的排列，位置 \\(k\\) 是下降位置，当且仅当 \\(1\\le k<n\\) 且 \\(\\pi(k)>\\pi(k+1)\\)。当 \\(m=1\\) 时，规定的下降位置集合为空。\n\n证明对同一个固定的 \\(d\\)，以下两个命题互相推出。\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]\n\n问题 2.5 只说明两个计数公式带有符号。arXiv:2506.23355v3 的定理 2.2(b) 在有序计数公式中印为 \\((-1)^n\\)。当 \\(n=dm\\) 时，式 (6) 给出的指数是 \\(m\\)，这在 \\(d=2,m=1\\) 的情形已经可以看出。这里的两个公式均采用所引形式化等价定理中的符号 \\((-1)^m\\)。",
+          "title": "萨根与孙达拉姆关于两个莫比乌斯公式的问题",
+          "value": "形式化陈述在等价式两边固定同一个块大小参数，并要求各自的公式对每个正整数指标都成立。两族对象均明确规定了另添的最小元与精确的下降位置条件。"
+        }
+      }
+    }
+  }
 }
