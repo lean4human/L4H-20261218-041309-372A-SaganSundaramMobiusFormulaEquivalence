@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The natural-number domain includes d=1. The guard on m keeps the m=0 conventions of the number functions outside the statement.",
+      "clause": "fixed-positive-block-size",
+      "conclusion": "At each fixed positive d, the proposition compares the entire ordered formula family with the entire unordered one.",
+      "definitions": "The parameter d is the common block divisor and the step between required descent positions. The index m specifies the carrier size d*m.",
+      "dependencies": "The displayed Target binder agrees with the pinned upstream theorem's implicit d, explicit positivity proof and two universally quantified sides.",
+      "hypotheses": "Positivity of d is the shared outer assumption. Positivity of m is local to each of the two formula families.",
+      "nonvacuity": "Every positive d admits m=1, giving a nonempty carrier and actual Möbius and permutation counts.",
+      "quantifiers": "The binder ∀ d is outermost. After 0 < d, the same d occurs in every symbol on the two sides, each of which has its own ∀ m with 0 < m.",
+      "scope_and_credit": "Question 2.5 supplies the comparison, and the manuscript makes explicit the positive block size already allowed by the paper's definitions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m=1 there is no nonempty proper prefix of size divisible by d. At d=1 the divisibility condition permits every prefix size.",
+      "clause": "ordered-partition-refinement",
+      "conclusion": "Deleting a prefix merges its two neighboring blocks. Reverse inclusion on the prefix collection is exactly coarsening, and the empty collection represents the one-block maximum.",
+      "definitions": "An ordered partition gives the chain of its nonempty proper cumulative block unions. Sorting these prefixes by inclusion and taking successive differences, ending with the complement of the last prefix, recovers the ordered blocks. Differences in prefix cardinalities and the final complement are multiples of d.",
+      "dependencies": "The instance uses the dual of the finite-set subset order. The paper's Section 1 defines the same adjacent-block coarsening directly.",
+      "hypotheses": "The prefixes are nonempty, proper and pairwise comparable, with d dividing each prefix size. The formula's carrier size d*m is also divisible by d.",
+      "nonvacuity": "The empty chain always represents a partition on the nonempty carrier. At d=2 and m=2, each choice of two labels as the first block gives a different one-cut chain.",
+      "quantifiers": "For the fixed d and each positive m, the carrier is the whole set of d*m labels. The Lean predicates range over every prefix and every pair of prefixes.",
+      "scope_and_credit": "The cut representation describes the ordered set-partition poset from Sagan and Sundaram. The blocks are sets and their sequence records their order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m=1 only the indiscrete partition satisfies divisibility. For d=1 every partition qualifies, including the discrete partition.",
+      "clause": "unordered-partition-refinement",
+      "conclusion": "The inherited refinement relation permits merging arbitrary blocks, and the indiscrete partition with the sole block s is the maximum.",
+      "definitions": "Finpartition s represents nonempty pairwise disjoint blocks covering s. The subtype inherits refinement, in which each finer block is contained in a coarser block.",
+      "dependencies": "The Target uses Mathlib's Finpartition order and Finpartition.indiscrete. The paper's Section 1 specifies the unordered refinement order in terms of unions.",
+      "hypotheses": "For s equal to the universe of Fin (d*m), positivity makes s nonempty and d divides its cardinality. Both facts justify the indiscrete partition.",
+      "nonvacuity": "At d=2 and m=2, the three partitions into two unordered pairs lie strictly below the indiscrete partition.",
+      "quantifiers": "The construction is applied at every positive m with the same d, and the subtype requires divisibility for every block.",
+      "scope_and_credit": "The unordered poset is the d-divisible partition poset discussed before Question 2.5. The paper credits Stanley for its signed permutation enumeration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When d=1 and m>1 the unordered discrete partition is above the adjoined bottom. The Möbius values from the new bottom are 1 at itself and −1 at the discrete partition, then zero at every element strictly above the discrete partition by the recurrence.",
+      "clause": "bottom-to-top-mobius",
+      "conclusion": "The two values are exactly the bottom-to-top integers o_m and u_m, using the diagonal and interval recurrence of the paper's equations (4) and (5).",
+      "definitions": "WithBot adds a fresh element below every original partition. IncidenceAlgebra.mu ℤ computes the finite-poset Möbius value from this element to the respective one-block maximum.",
+      "dependencies": "The Target constructs finite intervals on WithBot and takes the incidence-algebra Möbius function over ℤ. The endpoint for the unordered function is the indiscrete partition defined immediately above.",
+      "hypotheses": "Finiteness supplies locally finite intervals on WithBot. Since d*m is positive, both number functions use their nonempty-carrier branches.",
+      "nonvacuity": "For any positive d at m=1 each augmented poset has two distinct elements. Its bottom-to-top value is −1 by the recurrence.",
+      "quantifiers": "The Möbius functions supply one ordered and one unordered integer for every positive pair d and m in the statement.",
+      "scope_and_credit": "The paper defines the Möbius number of a bounded poset on p. 7. The empty-carrier fallback values are outside the positive-index claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m=1 the pattern is empty, and each length admits one increasing permutation, including the empty permutation at d=m=1. For d=1 and m>1 the shorter permutation cannot have the required position m−1. The full-length permutation must be decreasing and is unique.",
+      "clause": "exact-descent-counts",
+      "conclusion": "The position-wise equivalence enforces every required descent and rules out every additional descent. Fintype.card counts exactly the qualifying permutations.",
+      "definitions": "The comparison p[k] < p[k−1] on Fin n encodes the one-based descent at k. The predicate 0 < k < d*m with d dividing k describes precisely the set from d through (m−1)d in increments of d.",
+      "dependencies": "The Target uses permutations of Fin n and cardinalities of their subtypes. Equation (7) and the paragraph before Question 2.5 use exact equality of descent sets.",
+      "hypotheses": "The same required pattern is used for both carrier lengths under positive d and m. The shorter length d*m−1 is a well-defined natural size, including zero.",
+      "nonvacuity": "For d=2 and m=2 the pattern is {2}. Choosing the labels in the first increasing run gives six candidates at length four and three at length three. Removing the fully increasing permutation gives counts five and two.",
+      "quantifiers": "The exactness predicate checks every natural k, while the descent predicate restricts actual descent positions to 0 < k < n.",
+      "scope_and_credit": "The shared pattern and the one-element difference in carrier lengths come from the two enumeration results that motivate Sagan and Sundaram's question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At d=1 the single decreasing permutation has all m−1 required descents, and equation (6) reduces to exp(−x), giving the ordered value (−1)^m by Theorem 2.4(b).",
+      "clause": "ordered-formula",
+      "conclusion": "The asserted equality is o_m = (−1)^m A_m for every positive index in this family.",
+      "definitions": "The left equality uses the ordered Möbius number on d*m labels and the exact-descent permutation count at length d*m, cast to ℤ.",
+      "dependencies": "The ordered count is the cardinality of the full-length permutation subtype. The pinned upstream signedA at line 23 uses the same exponent.",
+      "hypotheses": "Within this formula family, m is positive and the ambient d is already positive. These assumptions ensure the ordered carrier is nonempty.",
+      "nonvacuity": "At d=2 and m=2 the six two-block ordered partitions give bottom-to-top value five. There are five permutations with descent set exactly {2}.",
+      "quantifiers": "The entire left side is one universal statement over positive m at a fixed positive d.",
+      "scope_and_credit": "This is the ordered enumeration discussed immediately before Question 2.5. The sign follows the paper's generating function and the pinned formal equivalence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At d=1 and m>1 both sides are zero. The required descent m−1 falls outside a word of length m−1, and the fresh bottom below the discrete partition forces the Möbius number to vanish.",
+      "clause": "unordered-formula",
+      "conclusion": "The asserted equality is u_m = (−1)^m B_m at every positive index in this family.",
+      "definitions": "The equality uses the unordered Möbius number on d*m labels and counts permutations of d*m−1 labels with the exact prescribed pattern, with the count cast to ℤ.",
+      "dependencies": "The Target counts the shorter permutation subtype. The pinned upstream signedB at line 25 uses the corresponding shorter count and the exponent m.",
+      "hypotheses": "Both d and m are positive, so the unordered poset's top exists even in the case when the shorter permutation has length zero.",
+      "nonvacuity": "At d=2 and m=2 the three unordered two-pair partitions give bottom-to-top value two, and the permutations 132 and 231 have the prescribed descent.",
+      "quantifiers": "The entire right side is separately universal over positive m at the same fixed d.",
+      "scope_and_credit": "This is the unordered enumeration attributed in the paper to Richard P. Stanley, paired with the ordered result by Question 2.5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At d=2, m=1 each poset has only the adjoined bottom and the one-block top, hence value −1. Each count is one. The ordered printed exponent n=2 would yield +1.",
+      "clause": "sign-convention",
+      "conclusion": "Both Target equations use (−1)^m. For the ordered equation it is the sign prescribed by equations (6) and (7) with Theorem 2.4(b), and it is used for both signed counts in the pinned upstream.",
+      "definitions": "For n=d*m, expanding the reciprocal in equation (6) assigns sign (−1)^k to k nonempty runs of lengths divisible by d. For a subset T of the m−1 candidate descent positions, the corresponding runs number |T|+1 and count permutations with descents contained in T. Inclusion–exclusion gives (−1)^m times the exact count.",
+      "dependencies": "The paper's Möbius recurrence gives the chain check directly, the reciprocal series determines the ordered exponent, and upstream lines 23–25 state the common signed convention explicitly.",
+      "hypotheses": "The sign derivation uses n=d*m with positive d and m, as in equation (7) and the Target. The integer sign acts on the natural cardinality after coercion.",
+      "nonvacuity": "The degree-two test distinguishes the signs on an actual nonzero count. The next index d=2, m=2 gives positive values on both sides.",
+      "quantifiers": "The exponent belongs to each indexed equality and is the bound m on that side. The same sign convention applies for every positive d.",
+      "scope_and_credit": "Question 2.5 describes the counts up to sign. This clause records the manuscript's explicit convention and the conflict with the exponent printed in Theorem 2.2(b).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m=1 the sums over 1 ≤ j < m in the pinned proof are empty. The ordered empty-carrier value acts as the recurrence unit without making m=0 part of either formula family.",
+      "clause": "both-directions",
+      "conclusion": "Upstream lines 72–86 use the ordered family and smaller unordered indices to recover the unordered value by cancellation. Lines 87–99 use the unordered family and smaller ordered indices to recover the ordered value by substitution.",
+      "definitions": "Logical equivalence consists of the implication from the ordered family to the unordered family and the implication from the unordered family to the ordered family.",
+      "dependencies": "The upstream public theorem at lines 102–107 obtains the required poset recurrence from prefix encoding. Its permutation recurrence supplies the corresponding signed equation, with the terminal coefficient equal to one.",
+      "hypotheses": "In each direction the premise is a formula for all positive indices at the fixed d. The public Target proposition adds only the positivity condition on d outside the two families.",
+      "nonvacuity": "The two sides make concrete assertions for every positive index and have distinct values at d=2, m=2. The pinned proof supplies each implication through its own induction.",
+      "quantifiers": "The ↔ connects two independently universally quantified positive-index statements under the same outer positive d.",
+      "scope_and_credit": "Question 2.5 compares the two enumeration results. The pinned upstream theorem is the source for the interpretation as both directions at fixed d and all positive indices.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "27406f86b5663e6822f5b334bd184cab5b75ebef924237335ec9f29439722268",
+  "repository": "lean4human/L4H-20261218-041309-372A-SaganSundaramMobiusFormulaEquivalence",
+  "reviewer_operation": "site-review-g9pWg3YDAWRICUhlXbeqkfNPq15KJg9Syw_UKVfCxQY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The clauses account for the source question and both positive-index formula families, including their common fixed d, both refinement orders, fresh minima, one-block maxima, integer Möbius values and the two permutation lengths with exactly the same descent pattern. They check both signs against the source and pinned upstream, test the one-block case at d=2, and reconcile the d=1 and empty-permutation boundaries with the definitions. The public upstream signature and its two induction branches independently identify the direction and scope of the equivalence.",
+  "source_digest": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
+  "target_id": "proposition"
+}

@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The block size \\(d\\) is a positive integer fixed for both implications. Every quantified index \\(m\\) is positive. The permutation of the empty set is allowed. The requested descent positions are taken literally even if a requested position cannot occur in the shorter permutation.",
+      "id": "fixed-positive-block-size",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 0 < d →\n    ((∀ m : ℕ, 0 < m →\n        saganSundaramOrderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramA d m : ℤ)) ↔\n     (∀ m : ℕ, 0 < m →\n        saganSundaramUnorderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramB d m : ℤ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix \\(d\\ge 1\\). For each \\(m\\ge1\\), take the ordered and unordered partition posets of \\([dm]=\\{1,\\ldots,dm\\}\\) in which every block has size divisible by \\(d\\). Coarsening an ordered partition merges adjacent blocks.",
+      "id": "ordered-partition-refinement",
+      "lean_fragment": "/-- Proper cumulative unions of consecutive blocks, ordered by deleting cuts. -/\nabbrev SaganSundaramCutChain {α : Type*} [DecidableEq α] (d : ℕ) (s : Finset α) :=\n  { c : (Finset (Finset α))ᵒᵈ //\n    (∀ a ∈ (OrderDual.ofDual c), a.Nonempty ∧ a ⊂ s ∧ d ∣ a.card) ∧\n    (∀ a ∈ (OrderDual.ofDual c), ∀ b ∈ (OrderDual.ofDual c), a ⊆ b ∨ b ⊆ a) }\n\ninstance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    PartialOrder (SaganSundaramCutChain d s) :=\n  inferInstanceAs (PartialOrder (Subtype _))\n\nnoncomputable instance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    DecidableEq (SaganSundaramCutChain d s) :=\n  Classical.decEq _\n\ninstance {α : Type*} [DecidableEq α] [Finite α] {d : ℕ} {s : Finset α} :\n    Finite (SaganSundaramCutChain d s) := by\n  let _ := Fintype.ofFinite α\n  exact Finite.of_injective (fun c : SaganSundaramCutChain d s => OrderDual.ofDual c.val)\n    (fun _ _ h => Subtype.ext h)\n\ninstance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    OrderTop (SaganSundaramCutChain d s) where\n  top := ⟨OrderDual.toDual (∅ : Finset (Finset α)), by simp⟩\n  le_top _ := empty_subset _",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each \\(m\\ge1\\), take the ordered and unordered partition posets of \\([dm]=\\{1,\\ldots,dm\\}\\) in which every block has size divisible by \\(d\\). Coarsening an ordered partition merges adjacent blocks. Coarsening an unordered partition can merge any blocks.",
+      "id": "unordered-partition-refinement",
+      "lean_fragment": "/-- Unordered partitions use the refinement order of finite set partitions. -/\nabbrev SaganSundaramDivisible {α : Type*} [DecidableEq α] (d : ℕ) (s : Finset α) :=\n  {p : Finpartition s // ∀ b ∈ p.parts, d ∣ b.card}\n\nnoncomputable instance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    DecidableEq (SaganSundaramDivisible d s) :=\n  Classical.decEq _\n\ninstance {α : Type*} [DecidableEq α] [Fintype α] {d : ℕ} {s : Finset α} :\n    Finite (SaganSundaramDivisible d s) :=\n  inferInstanceAs (Finite (Subtype _))\n\ndef saganSundaramUnorderedTop {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α}\n    (hs : s.Nonempty) (hd : d ∣ s.card) : SaganSundaramDivisible d s :=\n  ⟨Finpartition.indiscrete hs.ne_empty, by simpa⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each poset adjoin a fresh minimum below all partitions. The one-block partition is the maximum. Write \\(o_m\\) and \\(u_m\\) for their respective bottom-to-top Möbius numbers.",
+      "id": "bottom-to-top-mobius",
+      "lean_fragment": "noncomputable local instance saganSundaramFreshFinite {P : Type*} [Finite P] :\n    Finite (WithBot P) := by\n  let _ := Fintype.ofFinite P\n  exact Finite.of_injective (fun (x : WithBot P) => (show Option P from x)) (fun _ _ h => h)\n\nnoncomputable local instance saganSundaramFreshIntervals {P : Type*}\n    [PartialOrder P] [Finite P] : LocallyFiniteOrder (WithBot P) :=\n  .ofFiniteIcc (fun _ _ => Set.toFinite _)\n\n/-- The empty ordered carrier has Möbius number one. -/\nnoncomputable def saganSundaramOrderedMobius {α : Type*} [DecidableEq α] [Fintype α]\n    (d : ℕ) (s : Finset α) : ℤ :=\n  if s.Nonempty then\n    IncidenceAlgebra.mu ℤ (⊥ : WithBot (SaganSundaramCutChain d s)) (⊤ : SaganSundaramCutChain d s)\n  else 1\n\nnoncomputable def saganSundaramUnorderedMobius {α : Type*} [DecidableEq α] [Fintype α]\n    {d : ℕ} {s : Finset α} (hs : s.Nonempty) (hd : d ∣ s.card) : ℤ :=\n  IncidenceAlgebra.mu ℤ (⊥ : WithBot (SaganSundaramDivisible d s))\n    (saganSundaramUnorderedTop hs hd)\n\nnoncomputable def saganSundaramOrderedNumber (d m : ℕ) : ℤ :=\n  saganSundaramOrderedMobius d (univ : Finset (Fin (d * m)))\n\nnoncomputable def saganSundaramUnorderedNumber (d m : ℕ) : ℤ :=\n  if h : 0 < d * m then\n    saganSundaramUnorderedMobius (d := d)\n      (show (univ : Finset (Fin (d * m))).Nonempty from ⟨⟨0, h⟩, mem_univ _⟩)\n      (by simp)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(A_m\\) count permutations of \\([dm]\\), and \\(B_m\\) count permutations of \\([dm-1]\\), with descent set exactly \\(\\{d,2d,\\ldots,(m-1)d\\}\\) in each case. A descent at position \\(k\\) means \\(1\\le k<n\\) and \\(\\pi(k)>\\pi(k+1)\\) for a permutation of \\([n]\\). The required set is empty for \\(m=1\\).",
+      "id": "exact-descent-counts",
+      "lean_fragment": "/-- A descent at a one-based position between two entries. -/\ndef saganSundaramDescent {n : ℕ} (p : Equiv.Perm (Fin n)) (k : ℕ) : Prop :=\n  ∃ h : 0 < k ∧ k < n, p ⟨k, h.2⟩ < p ⟨k - 1, by omega⟩\n\ndef saganSundaramPattern (d m k : ℕ) : Prop :=\n  0 < k ∧ k < d * m ∧ d ∣ k\n\ndef saganSundaramExact {n : ℕ} (d m : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=\n  ∀ k, saganSundaramDescent p k ↔ saganSundaramPattern d m k\n\nabbrev SaganSundaramWords (d m n : ℕ) :=\n  {p : Equiv.Perm (Fin n) // saganSundaramExact d m p}\n\nnoncomputable instance (d m n : ℕ) : Fintype (SaganSundaramWords d m n) := by\n  classical exact Fintype.ofFinite _\n\nnoncomputable def saganSundaramA (d m : ℕ) : ℕ :=\n  Fintype.card (SaganSundaramWords d m (d * m))\n\nnoncomputable def saganSundaramB (d m : ℕ) : ℕ :=\n  Fintype.card (SaganSundaramWords d m (d * m - 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)",
+      "id": "ordered-formula",
+      "lean_fragment": "    ((∀ m : ℕ, 0 < m →\n        saganSundaramOrderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramA d m : ℤ)) ↔",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).",
+      "id": "unordered-formula",
+      "lean_fragment": "     (∀ m : ℕ, 0 < m →\n        saganSundaramUnorderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramB d m : ℤ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Question 2.5 describes the counts up to sign. Theorem 2.2(b) of arXiv:2506.23355v3 prints \\((-1)^n\\) for the ordered count. Equation (6) gives the exponent \\(m\\) when \\(n=dm\\), as the case \\(d=2,m=1\\) already shows. Both formulas here use \\((-1)^m\\), as in the cited formal equivalence.",
+      "id": "sign-convention",
+      "lean_fragment": "    ((∀ m : ℕ, 0 < m →\n        saganSundaramOrderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramA d m : ℤ)) ↔\n     (∀ m : ℕ, 0 < m →\n        saganSundaramUnorderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramB d m : ℤ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove both implications for this fixed \\(d\\).\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]",
+      "id": "both-directions",
+      "lean_fragment": "/-- Sagan–Sundaram, arXiv:2506.23355v3, Question 2.5. -/\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 0 < d →\n    ((∀ m : ℕ, 0 < m →\n        saganSundaramOrderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramA d m : ℤ)) ↔\n     (∀ m : ℕ, 0 < m →\n        saganSundaramUnorderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramB d m : ℤ)))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+  "reading": {
+    "en": {
+      "contribution": "The Lean statement expresses both implications for a fixed positive block size, with each formula assumed or concluded for all positive indices. The pinned upstream proof transfers the formulas using recurrences for the posets and permutation counts.",
+      "credit": "Bruce E. Sagan and Sheila Sundaram posed Question 2.5 in Ordered set partition posets, arXiv:2506.23355v3, p. 9. The paper credits Richard P. Stanley with the unordered formula. The pinned upstream comparison is SaganSundaram.question_2_5_exact.",
+      "motivation": "Ordered and unordered partitions use different refinement rules, yet their Möbius numbers count permutations with the same prescribed descents on ground sets whose sizes differ by one. Sagan and Sundaram ask whether either formula can explain the other.",
+      "statement": "Fix \\(d\\ge 1\\). For each \\(m\\ge1\\), take the ordered and unordered partition posets of \\([dm]=\\{1,\\ldots,dm\\}\\) in which every block has size divisible by \\(d\\). Coarsening an ordered partition merges adjacent blocks. Coarsening an unordered partition can merge any blocks. In each poset adjoin a fresh minimum below all partitions. The one-block partition is the maximum. Write \\(o_m\\) and \\(u_m\\) for their respective bottom-to-top Möbius numbers.\n\nLet \\(A_m\\) count permutations of \\([dm]\\), and \\(B_m\\) count permutations of \\([dm-1]\\), with descent set exactly \\(\\{d,2d,\\ldots,(m-1)d\\}\\) in each case. A descent at position \\(k\\) means \\(1\\le k<n\\) and \\(\\pi(k)>\\pi(k+1)\\) for a permutation of \\([n]\\). The required set is empty for \\(m=1\\).\n\nProve both implications for this fixed \\(d\\).\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]\n\nQuestion 2.5 describes the counts up to sign. Theorem 2.2(b) of arXiv:2506.23355v3 prints \\((-1)^n\\) for the ordered count. Equation (6) gives the exponent \\(m\\) when \\(n=dm\\), as the case \\(d=2,m=1\\) already shows. Both formulas here use \\((-1)^m\\), as in the cited formal equivalence.",
+      "title": "Sagan and Sundaram’s question on two Möbius formulas"
+    },
+    "zh": {
+      "contribution": "Lean 陈述在同一个固定的正块大小参数下给出两个蕴含方向，前提和结论各自覆盖所有正指标。固定版本的上游证明利用偏序集与排列计数的递推关系，在两个公式之间相互推导。",
+      "credit": "Bruce E. Sagan 和 Sheila Sundaram 在《Ordered set partition posets》（arXiv:2506.23355v3，第 9 页）提出问题 2.5。论文将无序分拆的公式归功于 Richard P. Stanley。固定版本的上游对照定理为 SaganSundaram.question_2_5_exact。",
+      "motivation": "有序与无序集合分拆的细化规则不同，但它们的默比乌斯数都可以用排列计数表示。两类排列的长度相差一，所要求的下降位置却完全相同。Sagan 和 Sundaram 问其中任一公式能否推出另一公式。",
+      "statement": "固定 \\(d\\ge1\\)。对每个 \\(m\\ge1\\)，考虑集合 \\([dm]=\\{1,\\ldots,dm\\}\\) 的两种分拆偏序，其中每个块的大小均为 \\(d\\) 的倍数。有序分拆通过合并相邻块进行粗化，无序分拆可以合并任意块。在这两个偏序中，均在所有分拆下方另添一个最小元，最大元是单块分拆。分别记从最小元到最大元的莫比乌斯数为 \\(o_m\\) 和 \\(u_m\\)。\n\n令 \\(A_m\\) 和 \\(B_m\\) 分别为 \\([dm]\\) 和 \\([dm-1]\\) 上下降位置集合恰为 \\(\\{d,2d,\\ldots,(m-1)d\\}\\) 的排列个数。对 \\([n]\\) 的排列，位置 \\(k\\) 是下降位置，当且仅当 \\(1\\le k<n\\) 且 \\(\\pi(k)>\\pi(k+1)\\)。当 \\(m=1\\) 时，规定的下降位置集合为空。\n\n证明对同一个固定的 \\(d\\)，以下两个命题互相推出。\n\\[\n  \\bigl(\\forall m\\ge1,\\ o_m=(-1)^m A_m\\bigr)\n  \\quad\\Longleftrightarrow\\quad\n  \\bigl(\\forall m\\ge1,\\ u_m=(-1)^m B_m\\bigr).\n\\]\n\n问题 2.5 只说明两个计数公式带有符号。arXiv:2506.23355v3 的定理 2.2(b) 在有序计数公式中印为 \\((-1)^n\\)。当 \\(n=dm\\) 时，式 (6) 给出的指数是 \\(m\\)，这在 \\(d=2,m=1\\) 的情形已经可以看出。这里的两个公式均采用所引形式化等价定理中的符号 \\((-1)^m\\)。",
+      "title": "萨根与孙达拉姆关于两个莫比乌斯公式的问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-041309-372A-SaganSundaramMobiusFormulaEquivalence",
+  "review_scope": {
+    "boundary_cases": "At d=2 and m=1 each poset is a two-element chain, each count is one, and each Möbius number is −1. At d=m=1 the shorter permutation is empty and B₁=1. For d=1 and m>1, B_m=0 due to the required last position m−1, and the unordered number is zero because the old discrete minimum remains above the adjoined bottom. The ordered count is one and its Möbius number is (−1)^m.",
+    "correspondence": {
+      "conclusion": "The family of ordered signed exact-descent equations implies the corresponding unordered family, and the unordered family implies the ordered one. Both sides have the sign (−1)^m.",
+      "correspondence": "Section 1 supplies both refinement orders and fresh minima. Equations (4)–(5) give the Möbius function, equation (6) and Theorem 2.4(b) give its ordered sign, and equation (7) and the paragraph before Question 2.5 specify the exact descent sets. The signature and both proof branches of the pinned upstream theorem agree with the Target's statement.",
+      "definitions": "The Target uses chains of proper prefix unions for ordered partitions and Finpartition for unordered partitions. WithBot adjoins a fresh minimum. The integer-valued incidence-algebra Möbius function is evaluated between this minimum and the one-block partition. Equiv.Perm on Fin (d*m) and Fin (d*m−1) supplies the two permutation domains.",
+      "hypotheses": "The outer binder ranges over positive natural d and fixes it through both directions. Each side separately quantifies over all positive natural m at that d. There is no additional recurrence premise in the public proposition.",
+      "reviewer": "site-review-g9pWg3YDAWRICUhlXbeqkfNPq15KJg9Syw_UKVfCxQY",
+      "scope": "This is a static source-to-statement review of the frozen README and Target at the stated source revision, with the supplied paper and pinned upstream as references.",
+      "source_statement": "Question 2.5 on p. 9 of arXiv:2506.23355v3 asks whether either of the ordered and unordered Möbius enumeration results stated just above it implies the other. The frozen manuscript makes the signs and quantifiers explicit."
+    },
+    "dependencies": "The Target's sole import is Mathlib, which supplies finite partitions, WithBot, the incidence-algebra Möbius function and finite permutation types. The pinned upstream proof is a comparison source. Its public theorem constructs its partition recurrence internally.",
+    "domains": "Positive d and m give a nonempty carrier of size d*m. Relabeling Fin (d*m) by adding one identifies it with [dm], and the same relabeling identifies Fin (d*m−1) with [dm−1]. Möbius numbers and signed cardinalities are integers.",
+    "nonvacuity": "Both families have the genuine m=1 equation −1=−1 at every positive d. The d=2, m=2 case gives ordered and unordered values 5 and 2, so the two formulas count distinct objects beyond the common base case.",
+    "preparer": "site-publication-0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+    "reviewer": "site-review-g9pWg3YDAWRICUhlXbeqkfNPq15KJg9Syw_UKVfCxQY",
+    "source_sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
+    "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Bruce E. Sagan",
+      "Sheila Sundaram"
+    ],
+    "locator": "Ordered set partition posets, arXiv:2506.23355v3, Question 2.5, p. 9",
+    "path": "README.md",
+    "prior_credit": "Sagan and Sundaram pose the implication question and cite Ehrenborg and Jung and Stanley for the ordered and unordered formulas, respectively. The pinned trureturing declaration question_2_5_exact gives both implications.",
+    "revision": "0f243aa1eca6b6ea6c930b090ad0be02cdb4b4f3",
+    "sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738"
+  },
+  "source_digest": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738",
+  "sources": {
+    "README.md": {
+      "sha256": "85f3e975160cad5406baca6cc33af011ce9024270038f43a92893e6929d99738"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset\n\n/-- Proper cumulative unions of consecutive blocks, ordered by deleting cuts. -/\nabbrev SaganSundaramCutChain {α : Type*} [DecidableEq α] (d : ℕ) (s : Finset α) :=\n  { c : (Finset (Finset α))ᵒᵈ //\n    (∀ a ∈ (OrderDual.ofDual c), a.Nonempty ∧ a ⊂ s ∧ d ∣ a.card) ∧\n    (∀ a ∈ (OrderDual.ofDual c), ∀ b ∈ (OrderDual.ofDual c), a ⊆ b ∨ b ⊆ a) }\n\ninstance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    PartialOrder (SaganSundaramCutChain d s) :=\n  inferInstanceAs (PartialOrder (Subtype _))\n\nnoncomputable instance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    DecidableEq (SaganSundaramCutChain d s) :=\n  Classical.decEq _\n\ninstance {α : Type*} [DecidableEq α] [Finite α] {d : ℕ} {s : Finset α} :\n    Finite (SaganSundaramCutChain d s) := by\n  let _ := Fintype.ofFinite α\n  exact Finite.of_injective (fun c : SaganSundaramCutChain d s => OrderDual.ofDual c.val)\n    (fun _ _ h => Subtype.ext h)\n\ninstance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    OrderTop (SaganSundaramCutChain d s) where\n  top := ⟨OrderDual.toDual (∅ : Finset (Finset α)), by simp⟩\n  le_top _ := empty_subset _\n\n/-- Unordered partitions use the refinement order of finite set partitions. -/\nabbrev SaganSundaramDivisible {α : Type*} [DecidableEq α] (d : ℕ) (s : Finset α) :=\n  {p : Finpartition s // ∀ b ∈ p.parts, d ∣ b.card}\n\nnoncomputable instance {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α} :\n    DecidableEq (SaganSundaramDivisible d s) :=\n  Classical.decEq _\n\ninstance {α : Type*} [DecidableEq α] [Fintype α] {d : ℕ} {s : Finset α} :\n    Finite (SaganSundaramDivisible d s) :=\n  inferInstanceAs (Finite (Subtype _))\n\ndef saganSundaramUnorderedTop {α : Type*} [DecidableEq α] {d : ℕ} {s : Finset α}\n    (hs : s.Nonempty) (hd : d ∣ s.card) : SaganSundaramDivisible d s :=\n  ⟨Finpartition.indiscrete hs.ne_empty, by simpa⟩\n\nnoncomputable local instance saganSundaramFreshFinite {P : Type*} [Finite P] :\n    Finite (WithBot P) := by\n  let _ := Fintype.ofFinite P\n  exact Finite.of_injective (fun (x : WithBot P) => (show Option P from x)) (fun _ _ h => h)\n\nnoncomputable local instance saganSundaramFreshIntervals {P : Type*}\n    [PartialOrder P] [Finite P] : LocallyFiniteOrder (WithBot P) :=\n  .ofFiniteIcc (fun _ _ => Set.toFinite _)\n\n/-- The empty ordered carrier has Möbius number one. -/\nnoncomputable def saganSundaramOrderedMobius {α : Type*} [DecidableEq α] [Fintype α]\n    (d : ℕ) (s : Finset α) : ℤ :=\n  if s.Nonempty then\n    IncidenceAlgebra.mu ℤ (⊥ : WithBot (SaganSundaramCutChain d s)) (⊤ : SaganSundaramCutChain d s)\n  else 1\n\nnoncomputable def saganSundaramUnorderedMobius {α : Type*} [DecidableEq α] [Fintype α]\n    {d : ℕ} {s : Finset α} (hs : s.Nonempty) (hd : d ∣ s.card) : ℤ :=\n  IncidenceAlgebra.mu ℤ (⊥ : WithBot (SaganSundaramDivisible d s))\n    (saganSundaramUnorderedTop hs hd)\n\nnoncomputable def saganSundaramOrderedNumber (d m : ℕ) : ℤ :=\n  saganSundaramOrderedMobius d (univ : Finset (Fin (d * m)))\n\nnoncomputable def saganSundaramUnorderedNumber (d m : ℕ) : ℤ :=\n  if h : 0 < d * m then\n    saganSundaramUnorderedMobius (d := d)\n      (show (univ : Finset (Fin (d * m))).Nonempty from ⟨⟨0, h⟩, mem_univ _⟩)\n      (by simp)\n  else 0\n\n/-- A descent at a one-based position between two entries. -/\ndef saganSundaramDescent {n : ℕ} (p : Equiv.Perm (Fin n)) (k : ℕ) : Prop :=\n  ∃ h : 0 < k ∧ k < n, p ⟨k, h.2⟩ < p ⟨k - 1, by omega⟩\n\ndef saganSundaramPattern (d m k : ℕ) : Prop :=\n  0 < k ∧ k < d * m ∧ d ∣ k\n\ndef saganSundaramExact {n : ℕ} (d m : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=\n  ∀ k, saganSundaramDescent p k ↔ saganSundaramPattern d m k\n\nabbrev SaganSundaramWords (d m n : ℕ) :=\n  {p : Equiv.Perm (Fin n) // saganSundaramExact d m p}\n\nnoncomputable instance (d m n : ℕ) : Fintype (SaganSundaramWords d m n) := by\n  classical exact Fintype.ofFinite _\n\nnoncomputable def saganSundaramA (d m : ℕ) : ℕ :=\n  Fintype.card (SaganSundaramWords d m (d * m))\n\nnoncomputable def saganSundaramB (d m : ℕ) : ℕ :=\n  Fintype.card (SaganSundaramWords d m (d * m - 1))\n\n/-- Sagan–Sundaram, arXiv:2506.23355v3, Question 2.5. -/\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 0 < d →\n    ((∀ m : ℕ, 0 < m →\n        saganSundaramOrderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramA d m : ℤ)) ↔\n     (∀ m : ℕ, 0 < m →\n        saganSundaramUnorderedNumber d m = (-1 : ℤ) ^ m * (saganSundaramB d m : ℤ)))\n",
+    "state": "preparing",
+    "target_digest": "eded60c747d047a737a02908facee825202e26996af675b2b29f6f36d632ea0a"
+  },
+  "target_id": "proposition"
+}
